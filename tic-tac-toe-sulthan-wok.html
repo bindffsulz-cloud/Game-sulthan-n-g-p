@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe - Sulthan Wok</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #09090b;
+            --card-bg: #121216;
+            --panel-bg: #18181f;
+            --gold-primary: #d4af37;
+            --gold-light: #f3e5ab;
+            --gold-dark: #aa7c11;
+            --x-color: #f3e5ab;
+            --o-color: #38bdf8;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --win-bg: rgba(212, 175, 55, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1f1a0d 0%, var(--bg-dark) 60%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .game-card {
+            width: 100%;
+            max-width: 400px;
+            background: var(--card-bg);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 24px rgba(212, 175, 55, 0.08);
+            overflow: hidden;
+            padding: 22px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.14);
+            margin-bottom: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .crown-icon {
+            font-size: 1.3rem;
+        }
+
+        .brand h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.05rem;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold-primary), var(--gold-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand span.sub {
+            display: block;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            letter-spacing: 0.4px;
+        }
+
+        .sound-toggle {
+            background: transparent;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: var(--gold-primary);
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sound-toggle:hover {
+            background: rgba(212, 175, 55, 0.15);
+        }
+
+        .mode-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: var(--panel-bg);
+            padding: 5px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .mode-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, var(--gold-primary), var(--gold-dark));
+            color: #09090b;
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .score-box {
+            background: var(--panel-bg);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 10px 8px;
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .score-val {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .score-box.x .score-val { color: var(--x-color); }
+        .score-box.draw .score-val { color: var(--text-muted); }
+        .score-box.o .score-val { color: var(--o-color); }
+
+        .status {
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--gold-light);
+            margin-bottom: 16px;
+            min-height: 22px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .cell {
+            aspect-ratio: 1 / 1;
+            background: var(--panel-bg);
+            border: 1px solid rgba(212, 175, 55, 0.18);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.6rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+            user-select: none;
+        }
+
+        .cell:hover:not(.taken) {
+            background: #23232e;
+            border-color: rgba(212, 175, 55, 0.5);
+        }
+
+        .cell:active:not(.taken) {
+            transform: scale(0.94);
+        }
+
+        .cell.x {
+            color: var(--x-color);
+            text-shadow: 0 0 12px rgba(243, 229, 171, 0.45);
+        }
+
+        .cell.o {
+            color: var(--o-color);
+            text-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+        }
+
+        .cell.win {
+            background: var(--win-bg);
+            border-color: var(--gold-primary);
+            animation: pulse 0.8s ease infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.04); }
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, var(--gold-primary), var(--gold-dark));
+            color: #09090b;
+        }
+
+        .btn-restart:hover {
+            filter: brightness(1.1);
+        }
+
+        .btn-reset {
+            background: var(--panel-bg);
+            color: var(--text-muted);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-reset:hover {
+            color: var(--text-main);
+            border-color: rgba(212, 175, 55, 0.35);
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-card">
+    <div class="header">
+        <div class="brand">
+            <span class="crown-icon">👑</span>
+            <div>
+                <h1>SULTHAN WOK</h1>
+                <span class="sub">Tic Tac Toe Arena</span>
+            </div>
+        </div>
+        <button class="sound-toggle" id="soundToggle">🔊 On</button>
+    </div>
+
+    <div class="mode-switch">
+        <button class="mode-btn active" id="modePvP">2 Pemain</button>
+        <button class="mode-btn" id="modeAI">Lawan Bot</button>
+    </div>
+
+    <div class="scoreboard">
+        <div class="score-box x">
+            <div class="score-label">Sulthan (X)</div>
+            <div class="score-val" id="scoreX">0</div>
+        </div>
+        <div class="score-box draw">
+            <div class="score-label">Seri</div>
+            <div class="score-val" id="scoreDraw">0</div>
+        </div>
+        <div class="score-box o">
+            <div class="score-label" id="labelO">Pemain (O)</div>
+            <div class="score-val" id="scoreO">0</div>
+        </div>
+    </div>
+
+    <div class="status" id="status">Giliran Sulthan (X)</div>
+
+    <div class="board" id="board">
+        <div class="cell" data-index="0"></div>
+        <div class="cell" data-index="1"></div>
+        <div class="cell" data-index="2"></div>
+        <div class="cell" data-index="3"></div>
+        <div class="cell" data-index="4"></div>
+        <div class="cell" data-index="5"></div>
+        <div class="cell" data-index="6"></div>
+        <div class="cell" data-index="7"></div>
+        <div class="cell" data-index="8"></div>
+    </div>
+
+    <div class="actions">
+        <button class="btn btn-restart" id="btnRestart">Main Lagi</button>
+        <button class="btn btn-reset" id="btnReset">Reset Skor</button>
+    </div>
+</div>
+
+<script>
+    const cells = document.querySelectorAll('.cell');
+    const statusEl = document.getElementById('status');
+    const scoreXEl = document.getElementById('scoreX');
+    const scoreOEl = document.getElementById('scoreO');
+    const scoreDrawEl = document.getElementById('scoreDraw');
+    const labelOEl = document.getElementById('labelO');
+    const modePvPBtn = document.getElementById('modePvP');
+    const modeAIBtn = document.getElementById('modeAI');
+    const btnRestart = document.getElementById('btnRestart');
+    const btnReset = document.getElementById('btnReset');
+    const soundToggleBtn = document.getElementById('soundToggle');
+
+    let board = Array(9).fill('');
+    let currentPlayer = 'X';
+    let gameActive = true;
+    let vsAI = false;
+    let soundEnabled = true;
+
+    let scores = { X: 0, O: 0, draw: 0 };
+
+    const winCombos = [
+        [0,1,2], [3,4,5], [6,7,8],
+        [0,3,6], [1,4,7], [2,5,8],
+        [0,4,8], [2,4,6]
+    ];
+
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playSound(freq = 400, type = 'sine', dur = 0.07) {
+        if (!soundEnabled) return;
+        try {
+            if (!audioCtx) audioCtx = new AudioContext();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.5, audioCtx.currentTime + dur);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + dur + 0.01);
+        } catch (e) {}
+    }
+
+    soundToggleBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundToggleBtn.textContent = soundEnabled ? '🔊 On' : '🔇 Off';
+    });
+
+    function setMode(ai) {
+        vsAI = ai;
+        modePvPBtn.classList.toggle('active', !ai);
+        modeAIBtn.classList.toggle('active', ai);
+        labelOEl.textContent = ai ? 'Bot (O)' : 'Pemain (O)';
+        restartGame();
+    }
+
+    modePvPBtn.addEventListener('click', () => setMode(false));
+    modeAIBtn.addEventListener('click', () => setMode(true));
+
+    function updateStatus() {
+        if (!gameActive) return;
+        if (currentPlayer === 'X') {
+            statusEl.textContent = 'Giliran Sulthan (X)';
+        } else {
+            statusEl.textContent = vsAI ? 'Bot (O) berpikir...' : 'Giliran Pemain (O)';
+        }
+    }
+
+    function checkWinner(b) {
+        for (const combo of winCombos) {
+            const [a, c, d] = combo;
+            if (b[a] && b[a] === b[c] && b[a] === b[d]) {
+                return { winner: b[a], combo };
+            }
+        }
+        if (!b.includes('')) return { winner: 'draw', combo: [] };
+        return null;
+    }
+
+    function handleResult(res) {
+        gameActive = false;
+        if (res.winner === 'draw') {
+            scores.draw++;
+            scoreDrawEl.textContent = scores.draw;
+            statusEl.textContent = 'Permainan Seri!';
+            playSound(240, 'triangle', 0.18);
+        } else {
+            scores[res.winner]++;
+            if (res.winner === 'X') {
+                scoreXEl.textContent = scores.X;
+                statusEl.textContent = '👑 Sulthan (X) Menang!';
+            } else {
+                scoreOEl.textContent = scores.O;
+                statusEl.textContent = vsAI ? 'Bot (O) Menang!' : 'Pemain (O) Menang!';
+            }
+            res.combo.forEach(i => cells[i].classList.add('win'));
+            playSound(620, 'triangle', 0.22);
+        }
+    }
+
+    function makeMove(index, player) {
+        board[index] = player;
+        cells[index].textContent = player;
+        cells[index].classList.add('taken', player.toLowerCase());
+        playSound(player === 'X' ? 460 : 340, 'sine', 0.06);
+
+        const res = checkWinner(board);
+        if (res) {
+            handleResult(res);
+            return true;
+        }
+        currentPlayer = player === 'X' ? 'O' : 'X';
+        updateStatus();
+        return false;
+    }
+
+    function aiMove() {
+        if (!gameActive) return;
+        // 1. Cari langkah menang untuk O
+        // 2. Blok langkah menang untuk X
+        // 3. Ambil tengah jika kosong
+        // 4. Ambil acak
+        const empty = board.map((v, i) => v === '' ? i : null).filter(v => v !== null);
+        if (empty.length === 0) return;
+
+        for (const p of ['O', 'X']) {
+            for (const i of empty) {
+                const copy = [...board];
+                copy[i] = p;
+                const check = checkWinner(copy);
+                if (check && check.winner === p) {
+                    makeMove(i, 'O');
+                    return;
+                }
+            }
+        }
+
+        if (board[4] === '') {
+            makeMove(4, 'O');
+            return;
+        }
+
+        const pick = empty[Math.floor(Math.random() * empty.length)];
+        makeMove(pick, 'O');
+    }
+
+    cells.forEach(cell => {
+        cell.addEventListener('click', () => {
+            const idx = Number(cell.dataset.index);
+            if (!gameActive || board[idx] !== '') return;
+            if (vsAI && currentPlayer === 'O') return;
+
+            const ended = makeMove(idx, currentPlayer);
+            if (!ended && vsAI && currentPlayer === 'O') {
+                setTimeout(aiMove, 380);
+            }
+        });
+    });
+
+    function restartGame() {
+        board = Array(9).fill('');
+        currentPlayer = 'X';
+        gameActive = true;
+        cells.forEach(cell => {
+            cell.textContent = '';
+            cell.classList.remove('taken', 'x', 'o', 'win');
+        });
+        updateStatus();
+    }
+
+    btnRestart.addEventListener('click', () => {
+        playSound(400, 'sine', 0.05);
+        restartGame();
+    });
+
+    btnReset.addEventListener('click', () => {
+        scores = { X: 0, O: 0, draw: 0 };
+        scoreXEl.textContent = '0';
+        scoreOEl.textContent = '0';
+        scoreDrawEl.textContent = '0';
+        playSound(280, 'sine', 0.08);
+        restartGame();
+    });
+
+    updateStatus();
+</script>
+</body>
+</html>
